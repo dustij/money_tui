@@ -1,25 +1,25 @@
-use crate::screens::{Screen, handle_screen_input, render_screen};
+use crate::{
+    context::{self, AppState},
+    screens::{handle_screen_input, render_screen, Screen},
+};
 
 use ratatui::{Frame, DefaultTerminal};
 use crossterm::event::{self, Event, KeyEvent, KeyEventKind, KeyModifiers, KeyCode};
 
 #[derive(Debug)]
-pub struct App {
-    pub running: bool,
-    pub screen: Screen,
-}
+pub struct App;
 
 impl App {
     pub fn new() -> Self {
-        Self {
+        context::provide_app_state(AppState {
             running: true,
             screen: Screen::Home(Default::default()),
-        }
+        });
+        Self
     }
 
     pub fn run(mut self, mut terminal: DefaultTerminal) -> color_eyre::Result<()> {
-        self.running = true;
-        while self.running {
+        while context::with_state(|state| state.running) {
             terminal.draw(|frame| self.render(frame))?;
             self.handle_events()?;
         }
@@ -27,7 +27,7 @@ impl App {
     }
 
     fn render(&mut self, frame: &mut Frame) {
-        render_screen(frame, &mut self.screen);
+        context::with_state(|state| render_screen(frame, &mut state.screen));
     }
 
     fn handle_events(&mut self) -> color_eyre::Result<()> {
@@ -36,7 +36,7 @@ impl App {
                 if self.global_key_handler(key) {
                     return Ok(());
                 }
-                handle_screen_input(&mut self.screen, key);
+                context::with_state(|state| handle_screen_input(&mut state.screen, key));
             }
             _ => {}
         }
@@ -45,9 +45,9 @@ impl App {
 
     fn global_key_handler(&mut self, key: KeyEvent) -> bool {
         match (key.modifiers, key.code) {
-            (_, KeyCode::Esc | KeyCode::Char('q'))
+            (_, KeyCode::Char('q'))
             | (KeyModifiers::CONTROL, KeyCode::Char('c') | KeyCode::Char('C')) => {
-                self.running = false;
+                context::stop_app();
                 true
             }
             _ => false

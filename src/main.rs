@@ -1,4 +1,6 @@
 mod app;
+mod context;
+mod models;
 mod screens;
 
 use app::App;
