@@ -16,7 +16,7 @@ pub fn render(vm: &NotificationsViewModel, frame: &mut Frame) {
             Line::from(vec![" Quit".white(), " <q> ".bold().magenta()])
                 .centered()
         )
-        .style(Style::default().fg(Color::Cyan));
+        .style(Style::default().fg(Color::White));
 
     let items: Vec<_> = vm.items.iter().map(|s| s.as_str()).collect();
 

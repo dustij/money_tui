@@ -14,6 +14,7 @@ impl App {
         context::provide_app_state(AppState {
             running: true,
             screen: Screen::Home(Default::default()),
+            data: context::AppData::with_test_data(),
         });
         Self
     }
@@ -27,7 +28,7 @@ impl App {
     }
 
     fn render(&mut self, frame: &mut Frame) {
-        context::with_state(|state| render_screen(frame, &mut state.screen));
+        context::with_state(|state| render_screen(frame, &mut state.screen, &state.data));
     }
 
     fn handle_events(&mut self) -> color_eyre::Result<()> {
@@ -36,7 +37,7 @@ impl App {
                 if self.global_key_handler(key) {
                     return Ok(());
                 }
-                context::with_state(|state| handle_screen_input(&mut state.screen, key));
+                context::with_state(|state| handle_screen_input(&mut state.screen, key, &mut state.data));
             }
             _ => {}
         }

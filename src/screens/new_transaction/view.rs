@@ -10,22 +10,19 @@ use ratatui::{
 pub fn render(vm: &NewTransactionViewModel, frame: &mut Frame) {
     let outer = Block::bordered()
         .title(" ADD NEW TRANSACTION ")
-        .style(Style::default().fg(Color::Green));
+        .title_bottom(Line::from(vec![" Quit".white(), " <q> ".bold().magenta()]).centered())
+        .style(Style::default().fg(Color::White));
     let area = frame.area();
     let outer = outer.padding(Padding::new(2, 2, 1, 1));
     frame.render_widget(outer.clone(), area);
     let inner = outer.inner(area);
 
-    let chunks = Layout::vertical([
-        Constraint::Length(3),
-        Constraint::Min(3),
-    ])
-    .split(inner);
+    let chunks = Layout::vertical([Constraint::Length(3), Constraint::Min(3)]).split(inner);
     let input_area = chunks[0];
     let list_area = chunks[1];
 
     let (input_title, input_color) = match vm.mode {
-        InputMode::Normal => (" ACCOUNT (ENTER to set, / to search) ", Color::Green),
+        InputMode::Normal => (" ACCOUNT (ENTER to set, / to search) ", Color::White),
         InputMode::Search => (" SEARCH (type to filter, Esc to exit) ", Color::Yellow),
     };
     let input_block = Block::bordered()
@@ -34,7 +31,9 @@ pub fn render(vm: &NewTransactionViewModel, frame: &mut Frame) {
         .style(Style::default().fg(input_color));
     let input_line = format!("> {}", vm.input);
     frame.render_widget(
-        Paragraph::new(input_line).style(Style::default().fg(Color::White)).block(input_block),
+        Paragraph::new(input_line)
+            .style(Style::default().fg(Color::White))
+            .block(input_block),
         input_area,
     );
 
@@ -48,11 +47,7 @@ pub fn render(vm: &NewTransactionViewModel, frame: &mut Frame) {
             Block::bordered()
                 .title(" ACCOUNTS (j/k or arrows, ENTER to choose) ")
                 .padding(Padding::new(2, 2, 1, 1))
-                .title_bottom(
-                    Line::from(vec![" Quit".white(), " <q> ".bold().magenta()])
-                        .centered(),
-                )
-                .style(Style::default().fg(Color::Green)),
+                .style(Style::default().fg(Color::White)),
         )
         .style(Style::default().fg(Color::White))
         .highlight_style(Style::default().fg(Color::Yellow))

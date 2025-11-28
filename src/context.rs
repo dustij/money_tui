@@ -1,11 +1,42 @@
-use std::{cell::Cell, ptr, sync::{Mutex, OnceLock}};
+use std::{cell::Cell, collections::BTreeSet, ptr, sync::{Mutex, OnceLock}};
 
-use crate::screens::Screen;
+use crate::{models::Account, screens::Screen};
+
+#[derive(Debug)]
+pub struct AppData {
+    pub accounts: BTreeSet<Account>,
+}
+
+impl AppData {
+    pub fn with_test_data() -> Self {
+        use crate::models::{AccountKind, Money, Transaction};
+        use time::macros::date;
+
+        let mut checking = Account::new("Checking Account".to_string(), AccountKind::Ledger);
+        checking.add_transaction(Transaction::new(date!(2025 - 01 - 15), Money::new(150000)));
+        checking.add_transaction(Transaction::new(date!(2025 - 01 - 20), Money::new(-2550)));
+
+        let mut savings = Account::new("Savings Account".to_string(), AccountKind::Ledger);
+        savings.add_transaction(Transaction::new(date!(2025 - 01 - 10), Money::new(500000)));
+
+        let mut credit = Account::new("Credit Card".to_string(), AccountKind::Billable);
+        credit.add_transaction(Transaction::new(date!(2025 - 01 - 18), Money::new(-7500)));
+        credit.add_transaction(Transaction::new(date!(2025 - 01 - 22), Money::new(-1200)));
+
+        let mut accounts = BTreeSet::new();
+        accounts.insert(checking);
+        accounts.insert(savings);
+        accounts.insert(credit);
+
+        Self { accounts }
+    }
+}
 
 #[derive(Debug)]
 pub struct AppState {
     pub running: bool,
     pub screen: Screen,
+    pub data: AppData,
 }
 
 static APP_STATE: OnceLock<Mutex<AppState>> = OnceLock::new();
@@ -57,4 +88,52 @@ pub fn stop_app() {
         return;
     }
     with_state(|state| state.running = false);
+}
+
+// Account management functions
+pub fn get_accounts() -> Vec<Account> {
+    with_state(|state| state.data.accounts.iter().cloned().collect())
+}
+
+pub fn add_account(account: Account) {
+    with_state(|state| {
+        state.data.accounts.insert(account);
+    });
+}
+
+pub fn remove_account(account: &Account) -> bool {
+    with_state(|state| state.data.accounts.remove(account))
+}
+
+pub fn get_account_by_name(name: &str) -> Option<Account> {
+    with_state(|state| {
+        state
+            .data
+            .accounts
+            .iter()
+            .find(|a| a.name() == name)
+            .cloned()
+    })
+}
+
+pub fn update_account<F>(name: &str, f: F) -> bool
+where
+    F: FnOnce(&mut Account),
+{
+    with_state(|state| {
+        if let Some(mut account) = state
+            .data
+            .accounts
+            .iter()
+            .find(|a| a.name() == name)
+            .cloned()
+        {
+            state.data.accounts.remove(&account);
+            f(&mut account);
+            state.data.accounts.insert(account);
+            true
+        } else {
+            false
+        }
+    })
 }
