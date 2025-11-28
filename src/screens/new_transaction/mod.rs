@@ -4,4 +4,4 @@ pub mod viewmodel;
 
 pub use controller::handle_input;
 pub use view::render;
-pub use viewmodel::{InputMode, NewTransactionViewModel};
+pub use viewmodel::{SearchMode, NewTransactionViewModel};

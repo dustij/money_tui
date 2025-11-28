@@ -176,16 +176,11 @@ fn render_transaction_list(
             .map(|txn| {
                 let date_str = txn.date().to_string();
                 let amount_str = txn.amount().format();
-                let amount_color = if txn.amount().cents() >= 0 {
-                    Color::Green
-                } else {
-                    Color::Red
-                };
 
                 let line = Line::from(vec![
                     Span::styled(date_str, Style::default().fg(Color::Cyan)),
                     Span::raw("  "),
-                    Span::styled(amount_str, Style::default().fg(amount_color)),
+                    Span::styled(amount_str, Style::default().fg(Color::Green)),
                 ]);
                 ListItem::new(line)
             })
@@ -289,7 +284,7 @@ fn render_add_transaction_wizard(
         } else {
             Color::DarkGray
         }))
-        .title(" AMOUNT (dollars.cents, negative for expenses) ")
+        .title(" AMOUNT (dollars.cents) ")
         .padding(Padding::horizontal(1));
 
     let amount_text = if vm.wizard_step == 1 {

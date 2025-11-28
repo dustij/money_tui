@@ -405,18 +405,23 @@ impl AccountsViewModel {
             let dollars: i64 = parts[0]
                 .parse()
                 .map_err(|_| "Invalid dollar amount")?;
+            if dollars < 0 {
+                return Err("Amount must be positive".into());
+            }
             let cents_str = parts[1];
             if cents_str.len() > 2 {
                 return Err("Too many decimal places".into());
             }
             let cents: i64 = cents_str.parse().map_err(|_| "Invalid cent amount")?;
-            let sign = if dollars < 0 { -1 } else { 1 };
-            dollars * 100 + sign * cents
+            dollars * 100 + cents
         } else {
             let dollars: i64 = self
                 .wizard_amount_input
                 .parse()
                 .map_err(|_| "Invalid amount")?;
+            if dollars < 0 {
+                return Err("Amount must be positive".into());
+            }
             dollars * 100
         };
 

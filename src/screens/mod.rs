@@ -17,7 +17,12 @@ pub enum Screen {
 pub fn render_screen(frame: &mut Frame, screen: &mut Screen, app_data: &crate::context::AppData) {
     match screen {
         Screen::Home(vm) => home::render(vm, frame),
-        Screen::NewTransaction(vm) => new_transaction::render(vm, frame),
+        Screen::NewTransaction(vm) => {
+            // Pass accounts data to avoid mutex deadlock
+            let accounts = app_data.accounts.iter().cloned().collect();
+            vm.init_accounts(accounts);
+            new_transaction::render(vm, frame)
+        },
         Screen::Accounts(vm) => {
             // Pass accounts data to avoid mutex deadlock
             let accounts = app_data.accounts.iter().cloned().collect();
@@ -31,7 +36,7 @@ pub fn render_screen(frame: &mut Frame, screen: &mut Screen, app_data: &crate::c
 pub fn handle_screen_input(screen: &mut Screen, key: KeyEvent, app_data: &mut crate::context::AppData) {
     match screen {
         Screen::Home(vm) => home::handle_input(vm, key),
-        Screen::NewTransaction(vm) => new_transaction::handle_input(vm, key),
+        Screen::NewTransaction(vm) => new_transaction::handle_input(vm, key, app_data),
         Screen::Accounts(vm) => accounts::handle_input(vm, key, app_data),
         Screen::Notifications(vm) => notifications::handle_input(vm, key),
     }
