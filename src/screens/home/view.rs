@@ -19,14 +19,52 @@ pub fn render(vm: &HomeViewModel, frame: &mut Frame, app_data: &crate::context::
     frame.render_widget(main_block.clone(), area);
     let inner = main_block.inner(area);
 
-    // Split into left (menu) and right (history) panels
+    // Check if there are notifications
+    let notification_count = app_data.notifications.len();
+    let (main_area, banner_area) = if notification_count > 0 {
+        let chunks = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints([Constraint::Length(3), Constraint::Min(0)])
+            .split(inner);
+        (chunks[1], Some(chunks[0]))
+    } else {
+        (inner, None)
+    };
+
+    // Render notification banner if present
+    if let Some(banner_area) = banner_area {
+        render_notification_banner(notification_count, frame, banner_area);
+    }
+
+    // Split main area into left (menu) and right (history) panels
     let panels = Layout::default()
         .direction(Direction::Horizontal)
         .constraints([Constraint::Percentage(75), Constraint::Percentage(25)])
-        .split(inner);
+        .split(main_area);
 
     render_menu(vm, frame, panels[0]);
     render_history(app_data, frame, panels[1]);
+}
+
+fn render_notification_banner(count: usize, frame: &mut Frame, area: ratatui::layout::Rect) {
+    let text = if count == 1 {
+        " ⚠ 1 ACCOUNT NEEDS ATTENTION "
+    } else {
+        &format!(" ⚠ {} ACCOUNTS NEED ATTENTION ", count)
+    };
+
+    let banner = Block::default()
+        .borders(Borders::ALL)
+        .border_style(Style::default().fg(Color::Magenta))
+        .style(Style::default().fg(Color::Magenta));
+
+    frame.render_widget(
+        Paragraph::new(text)
+            .style(Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD))
+            .block(banner)
+            .centered(),
+        area,
+    );
 }
 
 fn render_menu(vm: &HomeViewModel, frame: &mut Frame, area: ratatui::layout::Rect) {

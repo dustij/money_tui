@@ -28,6 +28,8 @@ fn handle_account_list_input(vm: &mut AccountsViewModel, key: KeyEvent, app_data
         KeyCode::Up | KeyCode::Char('k') => vm.previous_account(),
         KeyCode::Down | KeyCode::Char('j') => vm.next_account(),
         KeyCode::Left | KeyCode::Char('h') | KeyCode::Esc => {
+            // Refresh notifications before going back to home
+            app_data.refresh_notifications();
             crate::context::set_screen(crate::screens::Screen::Home(Default::default()))
         }
         KeyCode::Right | KeyCode::Char('l') | KeyCode::Enter => {

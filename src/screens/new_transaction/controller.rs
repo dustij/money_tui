@@ -18,6 +18,7 @@ fn handle_account_selection(vm: &mut NewTransactionViewModel, key: KeyEvent) {
 
     match key.code {
         KeyCode::Left | KeyCode::Char('h') | KeyCode::Esc => {
+            // No need to refresh notifications here as we haven't changed data
             crate::context::set_screen(crate::screens::Screen::Home(Default::default()))
         }
         KeyCode::Up | KeyCode::Char('k') => vm.previous_account(),

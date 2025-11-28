@@ -2,7 +2,7 @@ use super::HomeViewModel;
 use crate::{context, screens::Screen};
 use crossterm::event::{KeyCode, KeyEvent};
 
-pub fn handle_input(vm: &mut HomeViewModel, key: KeyEvent) {
+pub fn handle_input(vm: &mut HomeViewModel, key: KeyEvent, _app_data: &mut crate::context::AppData) {
     match key.code {
         KeyCode::Up | KeyCode::Char('k') => vm.previous(),
         KeyCode::Down | KeyCode::Char('j') => vm.next(),

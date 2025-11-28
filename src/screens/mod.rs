@@ -29,15 +29,15 @@ pub fn render_screen(frame: &mut Frame, screen: &mut Screen, app_data: &crate::c
             vm.init_accounts(accounts);
             accounts::render(vm, frame)
         },
-        Screen::Notifications(vm) => notifications::render(vm, frame),
+        Screen::Notifications(vm) => notifications::render(vm, frame, app_data),
     }
 }
 
 pub fn handle_screen_input(screen: &mut Screen, key: KeyEvent, app_data: &mut crate::context::AppData) {
     match screen {
-        Screen::Home(vm) => home::handle_input(vm, key),
+        Screen::Home(vm) => home::handle_input(vm, key, app_data),
         Screen::NewTransaction(vm) => new_transaction::handle_input(vm, key, app_data),
         Screen::Accounts(vm) => accounts::handle_input(vm, key, app_data),
-        Screen::Notifications(vm) => notifications::handle_input(vm, key),
+        Screen::Notifications(vm) => notifications::handle_input(vm, key, app_data),
     }
 }

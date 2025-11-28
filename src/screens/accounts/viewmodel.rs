@@ -335,6 +335,9 @@ impl AccountsViewModel {
             name: name.clone(),
         }));
 
+        // Refresh notifications
+        app_data.refresh_notifications();
+
         // Refilter to update filtered_accounts
         self.refilter_accounts();
 
@@ -457,6 +460,9 @@ impl AccountsViewModel {
                 date: transaction.date().to_string(),
             }));
 
+            // Refresh notifications
+            app_data.refresh_notifications();
+
             // Refilter to update filtered_accounts
             self.refilter_accounts();
 
@@ -481,6 +487,9 @@ impl AccountsViewModel {
                 app_data.history.add(Mutation::new(MutationKind::AccountDeleted {
                     name: account_name,
                 }));
+
+                // Refresh notifications
+                app_data.refresh_notifications();
 
                 // Remove from local state - find and remove from main accounts list
                 if let Some(main_idx) = self.accounts.iter().position(|a| a.name() == account.name()) {
@@ -523,6 +532,9 @@ impl AccountsViewModel {
                             amount: transaction_to_remove.amount().format(),
                             date: transaction_to_remove.date().to_string(),
                         }));
+
+                        // Refresh notifications
+                        app_data.refresh_notifications();
 
                         // Update in main accounts list
                         if let Some(account) = self.accounts.iter_mut().find(|a| a.name() == account_name) {

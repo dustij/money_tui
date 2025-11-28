@@ -2,6 +2,7 @@ mod app;
 mod context;
 mod history;
 mod models;
+mod notifications;
 mod screens;
 
 use app::App;

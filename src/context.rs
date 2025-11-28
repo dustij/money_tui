@@ -1,11 +1,12 @@
 use std::{cell::Cell, collections::BTreeSet, ptr, sync::{Mutex, OnceLock}};
 
-use crate::{history::MutationHistory, models::Account, screens::Screen};
+use crate::{history::MutationHistory, models::Account, notifications::AccountNotification, screens::Screen};
 
 #[derive(Debug)]
 pub struct AppData {
     pub accounts: BTreeSet<Account>,
     pub history: MutationHistory,
+    pub notifications: Vec<AccountNotification>,
 }
 
 impl AppData {
@@ -32,10 +33,19 @@ impl AppData {
         accounts.insert(savings);
         accounts.insert(credit);
 
+        let accounts_vec: Vec<_> = accounts.iter().cloned().collect();
+        let notifications = crate::notifications::detect_notifications(&accounts_vec);
+
         Self {
             accounts,
             history: MutationHistory::new(),
+            notifications,
         }
+    }
+
+    pub fn refresh_notifications(&mut self) {
+        let accounts_vec: Vec<_> = self.accounts.iter().cloned().collect();
+        self.notifications = crate::notifications::detect_notifications(&accounts_vec);
     }
 }
 

@@ -77,7 +77,7 @@ impl NewTransactionViewModel {
         self.refilter_accounts();
     }
 
-    fn refilter_accounts(&mut self) {
+    pub fn refilter_accounts(&mut self) {
         if self.search_query.is_empty() {
             self.filtered_accounts = self.accounts.clone();
         } else {
@@ -254,6 +254,9 @@ impl NewTransactionViewModel {
                 amount: transaction.amount().format(),
                 date: transaction.date().to_string(),
             }));
+
+            // Refresh notifications
+            app_data.refresh_notifications();
 
             // Refilter to update filtered_accounts
             self.refilter_accounts();
