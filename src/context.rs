@@ -14,14 +14,17 @@ impl AppData {
 
         let mut checking = Account::new("Checking Account".to_string(), AccountKind::Ledger);
         checking.add_transaction(Transaction::new(date!(2025 - 01 - 15), Money::new(150000)));
-        checking.add_transaction(Transaction::new(date!(2025 - 01 - 20), Money::new(-2550)));
+        checking.add_transaction(Transaction::new(date!(2025 - 01 - 20), Money::new(2550)));
+        checking.add_transaction(Transaction::new(date!(2025 - 01 - 25), Money::new(5000)));
 
         let mut savings = Account::new("Savings Account".to_string(), AccountKind::Ledger);
         savings.add_transaction(Transaction::new(date!(2025 - 01 - 10), Money::new(500000)));
+        savings.add_transaction(Transaction::new(date!(2025 - 01 - 15), Money::new(100000)));
 
         let mut credit = Account::new("Credit Card".to_string(), AccountKind::Billable);
-        credit.add_transaction(Transaction::new(date!(2025 - 01 - 18), Money::new(-7500)));
-        credit.add_transaction(Transaction::new(date!(2025 - 01 - 22), Money::new(-1200)));
+        credit.add_transaction(Transaction::new(date!(2025 - 01 - 18), Money::new(7500)));
+        credit.add_transaction(Transaction::new(date!(2025 - 01 - 22), Money::new(1200)));
+        credit.add_transaction(Transaction::new(date!(2025 - 01 - 28), Money::new(4350)));
 
         let mut accounts = BTreeSet::new();
         accounts.insert(checking);
