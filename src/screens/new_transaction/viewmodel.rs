@@ -247,6 +247,14 @@ impl NewTransactionViewModel {
                 app_data.accounts.insert(updated_acc);
             }
 
+            // Record mutation
+            use crate::history::{Mutation, MutationKind};
+            app_data.history.add(Mutation::new(MutationKind::TransactionAdded {
+                account: account_name.clone(),
+                amount: transaction.amount().format(),
+                date: transaction.date().to_string(),
+            }));
+
             // Refilter to update filtered_accounts
             self.refilter_accounts();
 

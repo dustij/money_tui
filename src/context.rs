@@ -1,10 +1,11 @@
 use std::{cell::Cell, collections::BTreeSet, ptr, sync::{Mutex, OnceLock}};
 
-use crate::{models::Account, screens::Screen};
+use crate::{history::MutationHistory, models::Account, screens::Screen};
 
 #[derive(Debug)]
 pub struct AppData {
     pub accounts: BTreeSet<Account>,
+    pub history: MutationHistory,
 }
 
 impl AppData {
@@ -31,7 +32,10 @@ impl AppData {
         accounts.insert(savings);
         accounts.insert(credit);
 
-        Self { accounts }
+        Self {
+            accounts,
+            history: MutationHistory::new(),
+        }
     }
 }
 

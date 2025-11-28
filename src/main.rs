@@ -1,5 +1,6 @@
 mod app;
 mod context;
+mod history;
 mod models;
 mod screens;
 

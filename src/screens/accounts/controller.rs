@@ -27,7 +27,7 @@ fn handle_account_list_input(vm: &mut AccountsViewModel, key: KeyEvent, app_data
     match key.code {
         KeyCode::Up | KeyCode::Char('k') => vm.previous_account(),
         KeyCode::Down | KeyCode::Char('j') => vm.next_account(),
-        KeyCode::Left | KeyCode::Char('h') => {
+        KeyCode::Left | KeyCode::Char('h') | KeyCode::Esc => {
             crate::context::set_screen(crate::screens::Screen::Home(Default::default()))
         }
         KeyCode::Right | KeyCode::Char('l') | KeyCode::Enter => {

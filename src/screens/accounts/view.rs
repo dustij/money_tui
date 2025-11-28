@@ -352,7 +352,7 @@ fn render_add_transaction_wizard(
 
     let instructions_block = Block::default()
         .borders(Borders::ALL)
-        .border_style(Style::default().fg(border_color))
+        .border_style(Style::default().fg(Color::DarkGray))
         .title(" HELP ")
         .padding(Padding::new(2, 2, 1, 1));
 
@@ -501,7 +501,7 @@ fn render_add_account_wizard(
 
     let instructions_block = Block::default()
         .borders(Borders::ALL)
-        .border_style(Style::default().fg(border_color))
+        .border_style(Style::default().fg(Color::DarkGray))
         .title(" HELP ")
         .padding(Padding::new(2, 2, 1, 1));
 

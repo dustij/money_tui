@@ -329,6 +329,12 @@ impl AccountsViewModel {
         // Add to global state
         app_data.accounts.insert(new_account);
 
+        // Record mutation
+        use crate::history::{Mutation, MutationKind};
+        app_data.history.add(Mutation::new(MutationKind::AccountAdded {
+            name: name.clone(),
+        }));
+
         // Refilter to update filtered_accounts
         self.refilter_accounts();
 
@@ -443,6 +449,14 @@ impl AccountsViewModel {
                 app_data.accounts.insert(updated_acc);
             }
 
+            // Record mutation
+            use crate::history::{Mutation, MutationKind};
+            app_data.history.add(Mutation::new(MutationKind::TransactionAdded {
+                account: account_name.clone(),
+                amount: transaction.amount().format(),
+                date: transaction.date().to_string(),
+            }));
+
             // Refilter to update filtered_accounts
             self.refilter_accounts();
 
@@ -457,8 +471,16 @@ impl AccountsViewModel {
     pub fn delete_selected_account(&mut self, app_data: &mut crate::context::AppData) -> bool {
         if let Some(idx) = self.account_list_state.selected() {
             if let Some(account) = self.filtered_accounts.get(idx).cloned() {
+                let account_name = account.name().to_string();
+
                 // Remove from global state (app_data is already inside with_state, no mutex call needed)
                 app_data.accounts.remove(&account);
+
+                // Record mutation
+                use crate::history::{Mutation, MutationKind};
+                app_data.history.add(Mutation::new(MutationKind::AccountDeleted {
+                    name: account_name,
+                }));
 
                 // Remove from local state - find and remove from main accounts list
                 if let Some(main_idx) = self.accounts.iter().position(|a| a.name() == account.name()) {
@@ -494,6 +516,14 @@ impl AccountsViewModel {
                     let transactions: Vec<_> = filtered_account.transactions().iter().cloned().collect();
 
                     if let Some(transaction_to_remove) = transactions.get(txn_idx) {
+                        // Record mutation before removal
+                        use crate::history::{Mutation, MutationKind};
+                        app_data.history.add(Mutation::new(MutationKind::TransactionDeleted {
+                            account: account_name.clone(),
+                            amount: transaction_to_remove.amount().format(),
+                            date: transaction_to_remove.date().to_string(),
+                        }));
+
                         // Update in main accounts list
                         if let Some(account) = self.accounts.iter_mut().find(|a| a.name() == account_name) {
                             account.remove_transaction(transaction_to_remove);

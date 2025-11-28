@@ -16,7 +16,7 @@ pub enum Screen {
 
 pub fn render_screen(frame: &mut Frame, screen: &mut Screen, app_data: &crate::context::AppData) {
     match screen {
-        Screen::Home(vm) => home::render(vm, frame),
+        Screen::Home(vm) => home::render(vm, frame, app_data),
         Screen::NewTransaction(vm) => {
             // Pass accounts data to avoid mutex deadlock
             let accounts = app_data.accounts.iter().cloned().collect();

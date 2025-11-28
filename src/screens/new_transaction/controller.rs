@@ -17,7 +17,7 @@ fn handle_account_selection(vm: &mut NewTransactionViewModel, key: KeyEvent) {
     }
 
     match key.code {
-        KeyCode::Left | KeyCode::Char('h') => {
+        KeyCode::Left | KeyCode::Char('h') | KeyCode::Esc => {
             crate::context::set_screen(crate::screens::Screen::Home(Default::default()))
         }
         KeyCode::Up | KeyCode::Char('k') => vm.previous_account(),
@@ -47,9 +47,8 @@ fn handle_search_mode_input(vm: &mut NewTransactionViewModel, key: KeyEvent) {
             vm.next_account();
         }
         KeyCode::Enter => {
-            // Exit search mode and select account
+            // Exit search mode (unfocus search input)
             vm.exit_search_mode();
-            vm.select_account_and_continue();
         }
         KeyCode::Char(c) => {
             vm.push_search_char(c);
