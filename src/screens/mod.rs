@@ -1,5 +1,6 @@
 pub mod accounts;
 pub mod home;
+pub mod import;
 pub mod new_transaction;
 pub mod notifications;
 
@@ -12,6 +13,7 @@ pub enum Screen {
     NewTransaction(new_transaction::NewTransactionViewModel),
     Accounts(accounts::AccountsViewModel),
     Notifications(notifications::NotificationsViewModel),
+    Import(import::ImportViewModel),
 }
 
 pub fn render_screen(frame: &mut Frame, screen: &mut Screen, app_data: &crate::context::AppData) {
@@ -30,6 +32,7 @@ pub fn render_screen(frame: &mut Frame, screen: &mut Screen, app_data: &crate::c
             accounts::render(vm, frame)
         },
         Screen::Notifications(vm) => notifications::render(vm, frame, app_data),
+        Screen::Import(vm) => import::render(vm, frame),
     }
 }
 
@@ -39,5 +42,6 @@ pub fn handle_screen_input(screen: &mut Screen, key: KeyEvent, app_data: &mut cr
         Screen::NewTransaction(vm) => new_transaction::handle_input(vm, key, app_data),
         Screen::Accounts(vm) => accounts::handle_input(vm, key, app_data),
         Screen::Notifications(vm) => notifications::handle_input(vm, key, app_data),
+        Screen::Import(vm) => import::handle_input(vm, key, app_data),
     }
 }

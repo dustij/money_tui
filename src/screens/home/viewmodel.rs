@@ -17,6 +17,7 @@ impl Default for HomeViewModel {
                 "Go to Accounts".into(),
                 "Go to Notifications".into(),
                 "Go to Annual Report".into(),
+                "Import from CSV".into(),
             ],
             state,
         }

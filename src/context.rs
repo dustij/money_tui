@@ -10,42 +10,59 @@ pub struct AppData {
 }
 
 impl AppData {
-    pub fn with_test_data() -> Self {
-        use crate::models::{AccountKind, Money, Transaction};
-        use time::macros::date;
-
-        let mut checking = Account::new("Checking Account".to_string(), AccountKind::Ledger);
-        checking.add_transaction(Transaction::new(date!(2025 - 01 - 15), Money::new(150000)));
-        checking.add_transaction(Transaction::new(date!(2025 - 01 - 20), Money::new(2550)));
-        checking.add_transaction(Transaction::new(date!(2025 - 01 - 25), Money::new(5000)));
-
-        let mut savings = Account::new("Savings Account".to_string(), AccountKind::Ledger);
-        savings.add_transaction(Transaction::new(date!(2025 - 01 - 10), Money::new(500000)));
-        savings.add_transaction(Transaction::new(date!(2025 - 01 - 15), Money::new(100000)));
-
-        let mut credit = Account::new("Credit Card".to_string(), AccountKind::Billable);
-        credit.add_transaction(Transaction::new(date!(2025 - 01 - 18), Money::new(7500)));
-        credit.add_transaction(Transaction::new(date!(2025 - 01 - 22), Money::new(1200)));
-        credit.add_transaction(Transaction::new(date!(2025 - 01 - 28), Money::new(4350)));
-
-        let mut accounts = BTreeSet::new();
-        accounts.insert(checking);
-        accounts.insert(savings);
-        accounts.insert(credit);
-
-        let accounts_vec: Vec<_> = accounts.iter().cloned().collect();
-        let notifications = crate::notifications::detect_notifications(&accounts_vec);
-
+    pub fn new() -> Self {
         Self {
-            accounts,
+            accounts: BTreeSet::new(),
             history: MutationHistory::new(),
-            notifications,
+            notifications: Vec::new(),
         }
     }
 
     pub fn refresh_notifications(&mut self) {
         let accounts_vec: Vec<_> = self.accounts.iter().cloned().collect();
         self.notifications = crate::notifications::detect_notifications(&accounts_vec);
+    }
+
+    pub fn import_from_csv(&mut self, file_path: &str) -> Result<Vec<String>, String> {
+        use crate::history::{Mutation, MutationKind};
+
+        let import_result = crate::import::import_from_csv(file_path)?;
+
+        let mut warnings = import_result.errors.clone();
+        let mut accounts_added = 0;
+        let mut transactions_added = 0;
+
+        for account in import_result.accounts {
+            let txn_count = account.transactions().len();
+            let account_name = account.name().to_string();
+
+            // Check if account already exists
+            if self.accounts.iter().any(|a| a.name() == account_name) {
+                warnings.push(format!("Account '{}' already exists, skipping", account_name));
+                continue;
+            }
+
+            self.accounts.insert(account);
+            accounts_added += 1;
+            transactions_added += txn_count;
+
+            // Record mutation
+            self.history.add(Mutation::new(MutationKind::AccountAdded {
+                name: account_name,
+            }));
+        }
+
+        // Refresh notifications after import
+        self.refresh_notifications();
+
+        // Add summary to warnings
+        if accounts_added > 0 {
+            warnings.insert(0, format!("Successfully imported {} accounts with {} transactions", accounts_added, transactions_added));
+        } else {
+            warnings.insert(0, "No new accounts imported".to_string());
+        }
+
+        Ok(warnings)
     }
 }
 

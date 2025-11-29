@@ -14,7 +14,7 @@ impl App {
         context::provide_app_state(AppState {
             running: true,
             screen: Screen::Home(Default::default()),
-            data: context::AppData::with_test_data(),
+            data: context::AppData::new(),
         });
         Self
     }

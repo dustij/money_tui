@@ -16,6 +16,7 @@ pub fn handle_input(vm: &mut HomeViewModel, key: KeyEvent, _app_data: &mut crate
                 Some(0) => context::set_screen(Screen::NewTransaction(Default::default())),
                 Some(1) => context::set_screen(Screen::Accounts(Default::default())),
                 Some(2) => context::set_screen(Screen::Notifications(Default::default())),
+                Some(4) => context::set_screen(Screen::Import(Default::default())),
                 _ => {}
             }
         }
