@@ -15,7 +15,9 @@ pub fn render(vm: &mut ImportViewModel, frame: &mut Frame) {
     let main_block = Block::bordered()
         .title(" IMPORT FROM CSV ")
         .title_bottom(footer)
-        .style(Style::default().fg(Color::White));
+        .style(Style::default().fg(Color::White))
+        .border_style(Style::default().fg(Color::Yellow))
+        .padding(Padding::new(1, 1, 0, 0));
 
     frame.render_widget(main_block.clone(), area);
     let inner = main_block.inner(area);
@@ -57,37 +59,24 @@ fn get_footer_help(vm: &ImportViewModel) -> Line<'static> {
 }
 
 fn render_normal_mode(vm: &ImportViewModel, frame: &mut Frame, area: Rect) {
-    // Calculate layout based on whether there's a result
-    let has_result = vm.import_result.is_some();
-
-    let constraints = if has_result {
-        vec![
-            Constraint::Length(5),  // File path input
-            Constraint::Min(10),     // Result display
-            Constraint::Length(12), // Instructions
-        ]
-    } else {
-        vec![
-            Constraint::Length(5),  // File path input
-            Constraint::Min(10),    // Instructions (larger when no result)
-        ]
-    };
-
+    // Always use consistent 3-section layout
     let chunks = Layout::default()
         .direction(Direction::Vertical)
-        .constraints(constraints)
+        .constraints([
+            Constraint::Length(3), // File path input
+            Constraint::Length(3), // Status/Result
+            Constraint::Min(0),    // Instructions
+        ])
         .split(area);
 
     // File path input
     render_file_path_input(vm, frame, chunks[0]);
 
-    // Result display or instructions
-    if has_result {
-        render_import_result(vm, frame, chunks[1]);
-        render_instructions(frame, chunks[2]);
-    } else {
-        render_instructions(frame, chunks[1]);
-    }
+    // Status/Result display
+    render_status(vm, frame, chunks[1]);
+
+    // Instructions
+    render_instructions(frame, chunks[2]);
 }
 
 fn render_search_mode(vm: &mut ImportViewModel, frame: &mut Frame, area: Rect) {
@@ -110,99 +99,89 @@ fn render_search_mode(vm: &mut ImportViewModel, frame: &mut Frame, area: Rect) {
 fn render_file_path_input(vm: &ImportViewModel, frame: &mut Frame, area: Rect) {
     let input_block = Block::default()
         .borders(Borders::ALL)
-        .border_style(Style::default().fg(Color::Yellow))
+        .border_style(Style::default().fg(Color::Cyan))
         .title(" FILE PATH ")
         .padding(Padding::horizontal(1));
 
     let input_text = format!("> {}_", vm.file_path_input);
 
     frame.render_widget(
-        Paragraph::new(input_text).block(input_block),
+        Paragraph::new(input_text)
+            .style(Style::default().fg(Color::Cyan))
+            .block(input_block),
         area,
     );
 }
 
-fn render_import_result(vm: &ImportViewModel, frame: &mut Frame, area: Rect) {
-    if let Some(result) = &vm.import_result {
+fn render_status(vm: &ImportViewModel, frame: &mut Frame, area: Rect) {
+    let (text, color) = if let Some(result) = &vm.import_result {
         match result {
             Ok(messages) => {
-                let lines: Vec<Line> = messages
-                    .iter()
-                    .enumerate()
-                    .map(|(i, msg)| {
-                        let color = if i == 0 {
-                            // First line is the summary
-                            if msg.contains("Successfully") {
-                                Color::Green
-                            } else {
-                                Color::Yellow
-                            }
-                        } else if msg.contains("error") || msg.contains("Error") || msg.contains("Line") {
-                            Color::Red
-                        } else if msg.contains("skipping") || msg.contains("already exists") {
-                            Color::Yellow
-                        } else {
-                            Color::White
-                        };
-
-                        Line::from(Span::styled(msg.clone(), Style::default().fg(color)))
-                    })
-                    .collect();
-
-                let result_block = Block::default()
-                    .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::Green))
-                    .title(" IMPORT RESULT ")
-                    .padding(Padding::new(1, 1, 1, 1));
-
-                frame.render_widget(
-                    Paragraph::new(lines)
-                        .block(result_block)
-                        .wrap(Wrap { trim: false }),
-                    area,
-                );
+                // Show the first message (summary) in the status bar
+                let summary = messages.first()
+                    .map(|s| s.to_string())
+                    .unwrap_or_else(|| "Import completed".to_string());
+                (summary, Color::Green)
             }
-            Err(error) => {
-                let error_block = Block::default()
-                    .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::Red))
-                    .title(" ERROR ")
-                    .padding(Padding::new(1, 1, 1, 1));
-
-                frame.render_widget(
-                    Paragraph::new(error.as_str())
-                        .style(Style::default().fg(Color::Red))
-                        .block(error_block)
-                        .wrap(Wrap { trim: false }),
-                    area,
-                );
-            }
+            Err(error) => (error.clone(), Color::Red)
         }
-    }
+    } else {
+        ("Ready to import".to_string(), Color::White)
+    };
+
+    let status_block = Block::default()
+        .borders(Borders::ALL)
+        .border_style(Style::default().fg(Color::DarkGray))
+        .title(" STATUS ")
+        .padding(Padding::horizontal(1));
+
+    frame.render_widget(
+        Paragraph::new(text)
+            .style(Style::default().fg(color))
+            .block(status_block),
+        area,
+    );
 }
 
 fn render_instructions(frame: &mut Frame, area: Rect) {
     let instructions = vec![
-        Line::from(""),
         Line::from(vec![
-            Span::styled("CSV Format:", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
+            Span::styled("Instructions:", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
         ]),
         Line::from(""),
         Line::from(vec![
-            Span::styled("  Account,Type,Date,Amount", Style::default().fg(Color::DarkGray)),
+            Span::raw("1. Enter the "),
+            Span::styled("file path", Style::default().fg(Color::Cyan)),
+            Span::raw(" or press "),
+            Span::styled("/", Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
+            Span::raw(" to search for CSV files"),
+        ]),
+        Line::from(vec![
+            Span::raw("2. Press "),
+            Span::styled("Enter", Style::default().fg(Color::Green).add_modifier(Modifier::BOLD)),
+            Span::raw(" to import transactions"),
+        ]),
+        Line::from(vec![
+            Span::raw("3. CSV format: "),
+            Span::styled("Account,Type,Date,Amount", Style::default().fg(Color::Cyan)),
         ]),
         Line::from(""),
         Line::from(vec![
-            Span::styled("Type:", Style::default().fg(Color::Yellow)),
-            Span::styled(" BILLABLE or LEDGER", Style::default().fg(Color::White)),
+            Span::styled("CSV Details:", Style::default().fg(Color::Yellow)),
         ]),
         Line::from(vec![
-            Span::styled("Date:", Style::default().fg(Color::Yellow)),
-            Span::styled(" YYYY-MM-DD", Style::default().fg(Color::White)),
+            Span::raw("  • Type: "),
+            Span::styled("BILLABLE", Style::default().fg(Color::Cyan)),
+            Span::raw(" or "),
+            Span::styled("LEDGER", Style::default().fg(Color::Cyan)),
         ]),
         Line::from(vec![
-            Span::styled("Amount:", Style::default().fg(Color::Yellow)),
-            Span::styled(" Positive decimal (e.g., 20.58)", Style::default().fg(Color::White)),
+            Span::raw("  • Date: "),
+            Span::styled("YYYY-MM-DD", Style::default().fg(Color::Cyan)),
+            Span::raw(" (e.g., 2024-01-15)"),
+        ]),
+        Line::from(vec![
+            Span::raw("  • Amount: Positive decimal (e.g., 20.58)"),
         ]),
     ];
 
@@ -210,12 +189,11 @@ fn render_instructions(frame: &mut Frame, area: Rect) {
         .borders(Borders::ALL)
         .border_style(Style::default().fg(Color::DarkGray))
         .title(" HELP ")
-        .padding(Padding::new(2, 2, 1, 1));
+        .padding(Padding::new(1, 1, 1, 1));
 
     frame.render_widget(
         Paragraph::new(instructions)
-            .block(instructions_block)
-            .wrap(Wrap { trim: true }),
+            .block(instructions_block),
         area,
     );
 }
@@ -244,7 +222,7 @@ fn render_current_path_display(vm: &ImportViewModel, frame: &mut Frame, area: Re
 fn render_search_input(vm: &ImportViewModel, frame: &mut Frame, area: Rect) {
     let input_block = Block::default()
         .borders(Borders::ALL)
-        .border_style(Style::default().fg(Color::Yellow))
+        .border_style(Style::default().fg(Color::Cyan))
         .title(" SEARCH ")
         .padding(Padding::horizontal(1));
 
@@ -252,7 +230,7 @@ fn render_search_input(vm: &ImportViewModel, frame: &mut Frame, area: Rect) {
 
     frame.render_widget(
         Paragraph::new(search_text)
-            .style(Style::default().fg(Color::Yellow))
+            .style(Style::default().fg(Color::Cyan))
             .block(input_block),
         area,
     );
