@@ -1,11 +1,12 @@
-.PHONY: help build run clean test check fmt lint install release dev
+.PHONY: help build run run-debug clean test check fmt lint install release dev
 
 # Default target
 help:
 	@echo "Available targets:"
-	@echo "  make build    - Build the project in debug mode"
-	@echo "  make run      - Run the application"
-	@echo "  make release  - Build optimized release binary"
+	@echo "  make build     - Build the project in debug mode"
+	@echo "  make run       - Run the application (release mode)"
+	@echo "  make run-debug - Run the application (debug mode)"
+	@echo "  make release   - Build optimized release binary"
 	@echo "  make clean    - Remove build artifacts"
 	@echo "  make test     - Run tests"
 	@echo "  make check    - Run cargo check"
@@ -18,8 +19,12 @@ help:
 build:
 	cargo build
 
-# Run the application
+# Run the application in release mode
 run:
+	cargo run --release
+
+# Run the application in debug mode
+run-debug:
 	cargo run
 
 # Build optimized release binary
