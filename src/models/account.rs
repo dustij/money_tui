@@ -1,14 +1,15 @@
 use std::collections::BTreeSet;
+use serde::{Deserialize, Serialize};
 
 use crate::models::Transaction;
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum AccountKind {
     Billable,
     Ledger,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Account {
     name: String,
     kind: AccountKind,

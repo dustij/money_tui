@@ -7,6 +7,7 @@ pub struct AppData {
     pub accounts: BTreeSet<Account>,
     pub history: MutationHistory,
     pub notifications: Vec<AccountNotification>,
+    modified: bool,  // Track if data changed during session
 }
 
 impl AppData {
@@ -15,7 +16,20 @@ impl AppData {
             accounts: BTreeSet::new(),
             history: MutationHistory::new(),
             notifications: Vec::new(),
+            modified: false,
         }
+    }
+
+    pub fn mark_modified(&mut self) {
+        self.modified = true;
+    }
+
+    pub fn is_modified(&self) -> bool {
+        self.modified
+    }
+
+    pub fn reset_modified(&mut self) {
+        self.modified = false;
     }
 
     pub fn refresh_notifications(&mut self) {
@@ -57,6 +71,7 @@ impl AppData {
 
         // Add summary to warnings
         if accounts_added > 0 {
+            self.mark_modified();
             warnings.insert(0, format!("Successfully imported {} accounts with {} transactions", accounts_added, transactions_added));
         } else {
             warnings.insert(0, "No new accounts imported".to_string());
@@ -132,11 +147,18 @@ pub fn get_accounts() -> Vec<Account> {
 pub fn add_account(account: Account) {
     with_state(|state| {
         state.data.accounts.insert(account);
+        state.data.mark_modified();
     });
 }
 
 pub fn remove_account(account: &Account) -> bool {
-    with_state(|state| state.data.accounts.remove(account))
+    with_state(|state| {
+        let removed = state.data.accounts.remove(account);
+        if removed {
+            state.data.mark_modified();
+        }
+        removed
+    })
 }
 
 pub fn get_account_by_name(name: &str) -> Option<Account> {
@@ -165,6 +187,7 @@ where
             state.data.accounts.remove(&account);
             f(&mut account);
             state.data.accounts.insert(account);
+            state.data.mark_modified();
             true
         } else {
             false

@@ -4,6 +4,7 @@ mod history;
 mod import;
 mod models;
 mod notifications;
+mod persistence;
 mod screens;
 
 use app::App;

@@ -1,5 +1,6 @@
 use crate::{
     context::{self, AppState},
+    persistence,
     screens::{handle_screen_input, render_screen, Screen},
 };
 
@@ -11,11 +12,25 @@ pub struct App;
 
 impl App {
     pub fn new() -> Self {
+        let mut initial_data = context::AppData::new();
+
+        match persistence::load_data() {
+            Ok(persisted) => {
+                initial_data.accounts = persisted.accounts;
+                initial_data.refresh_notifications();
+            }
+            Err(e) => {
+                eprintln!("Warning: Failed to load data: {}", e);
+                eprintln!("Starting with empty state.");
+            }
+        }
+
         context::provide_app_state(AppState {
             running: true,
             screen: Screen::Home(Default::default()),
-            data: context::AppData::new(),
+            data: initial_data,
         });
+
         Self
     }
 
@@ -24,7 +39,31 @@ impl App {
             terminal.draw(|frame| self.render(frame))?;
             self.handle_events()?;
         }
+
+        self.save_on_quit();
+
         Ok(())
+    }
+
+    fn save_on_quit(&self) {
+        context::with_state(|state| {
+            let persisted_data = persistence::PersistedData::new(
+                state.data.accounts.clone()
+            );
+
+            // Create backup if data was modified during session
+            if state.data.is_modified() {
+                if let Err(e) = persistence::create_backup(&persisted_data) {
+                    eprintln!("Warning: Failed to create backup: {}", e);
+                }
+            }
+
+            // Always save current state
+            if let Err(e) = persistence::save_data(&persisted_data) {
+                eprintln!("Error: Failed to save data: {}", e);
+                eprintln!("Your changes may not be persisted!");
+            }
+        });
     }
 
     fn render(&mut self, frame: &mut Frame) {
