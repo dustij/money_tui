@@ -55,12 +55,12 @@ fn render_notification_banner(count: usize, frame: &mut Frame, area: ratatui::la
 
     let banner = Block::default()
         .borders(Borders::ALL)
-        .border_style(Style::default().fg(Color::Magenta))
-        .style(Style::default().fg(Color::Magenta));
+        .border_style(Style::default().fg(Color::Red))
+        .style(Style::default().fg(Color::Red));
 
     frame.render_widget(
         Paragraph::new(text)
-            .style(Style::default().fg(Color::Magenta).add_modifier(Modifier::BOLD))
+            .style(Style::default().fg(Color::Red).add_modifier(Modifier::BOLD))
             .block(banner)
             .centered(),
         area,

@@ -12,8 +12,8 @@ fn handle_view_mode(vm: &mut NotificationsViewModel, key: KeyEvent, app_data: &m
     let notification_count = app_data.notifications.len();
 
     match key.code {
-        KeyCode::Up | KeyCode::Char('k') => vm.next_account(notification_count),
-        KeyCode::Down | KeyCode::Char('j') => vm.previous_account(notification_count),
+        KeyCode::Up | KeyCode::Char('k') => vm.previous_account(notification_count),
+        KeyCode::Down | KeyCode::Char('j') => vm.next_account(notification_count),
         KeyCode::Left | KeyCode::Char('h') | KeyCode::Esc => {
             // Refresh notifications before going back to home
             app_data.refresh_notifications();

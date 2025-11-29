@@ -196,7 +196,7 @@ fn render_notification_details(
 
     let details_block = Block::default()
         .borders(Borders::ALL)
-        .border_style(Style::default().fg(Color::Cyan))
+        .border_style(Style::default().fg(Color::DarkGray))
         .title(" DETAILS ")
         .padding(Padding::new(2, 2, 1, 1));
 
