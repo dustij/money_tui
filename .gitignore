@@ -1,2 +1,5 @@
 /target
 /.store
+*.csv
+*.json
+.DS_Store
